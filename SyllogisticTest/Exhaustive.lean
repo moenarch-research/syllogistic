@@ -50,7 +50,51 @@ example : ∀ φ ∈ sentences, ∀ ψ ∈ sentences, Entails Set.univ {χ | χ 
 example : ∀ φ ∈ sentences, ∀ ψ ∈ sentences, Entails ∅ {χ | χ ∈ [φ]} ψ ↔
     ∀ x y : Finset (Fin 2), eval x y φ → eval x y ψ := by decide +kernel
 
+/-! ### Chains -/
+
+/-- The `A` sentences over three terms whose pairs belong to a relation given by nine truth
+values. -/
+def arrows (r : Fin 9 → Bool) : List (Sentence (Fin 3)) :=
+  (List.finRange 9).filterMap fun i =>
+    if r i then some (A ⟨i / 3, by omega⟩ ⟨i % 3, by omega⟩) else none
+
+/-- Whether there is a way from `a` to `b` with no more than two steps. With three terms more are
+not needed. -/
+def twoSteps (r : Fin 9 → Bool) (a b : Fin 3) : Bool :=
+  let step (x y : Fin 3) : Bool := x = y || r ⟨3 * x + y, by omega⟩
+  (List.finRange 3).any fun c => step a c && step c b
+
+/-- The search for chains agrees with this for all 512 relations. -/
+example : ∀ r ∈ (List.range 512).map (fun k (i : Fin 9) => k.testBit i), ∀ a b,
+    hasChain (arrows r) a b = twoSteps r a b := by decide +kernel
+
 /-! ### The moods -/
+
+/-- The three terms of the first model: `S` and `P` are disjoint, and both lie in `M`. The list has
+all true sentences about two different terms. -/
+example : ∀ k : Form, ∀ s p : Role, s ≠ p → (Holds overlap ⟨k, s, p⟩ ↔ (⟨k, s, p⟩ : Sentence Role) ∈
+    [E .S .P, E .P .S, O .S .P, O .P .S, A .S .M, A .P .M, I .S .M, I .M .S, I .P .M, I .M .P,
+      O .M .S, O .M .P]) := by decide +kernel
+
+/-- In the second model all three terms are disjoint. -/
+example : ∀ k : Form, ∀ s p : Role, s ≠ p → (Holds apart ⟨k, s, p⟩ ↔ k = .E ∨ k = .O) := by
+  decide +kernel
+
+/-- `assign a b c` puts `a`, `b` and `c` in the places of the minor, the middle and the major
+term. -/
+example : [Role.S, .M, .P].map (assign .P .S .M) = [.P, .S, .M] := by decide
+
+/-- A mood holds in a model unless its premises are true there and its conclusion is false. The
+undistributed middle fails in the first model, and two negative premises fail in the second. In the
+other one the premises are false. -/
+example : ¬ (⟨.A, .A, .I, .second⟩ : Mood).HoldsIn overlap ∧
+    (⟨.A, .A, .I, .second⟩ : Mood).HoldsIn apart ∧
+    ¬ (⟨.E, .E, .I, .second⟩ : Mood).HoldsIn apart ∧
+    (⟨.E, .E, .I, .second⟩ : Mood).HoldsIn overlap := by decide
+
+/-- With all assignments of the terms the two models refute exactly the invalid moods. -/
+example : (∀ σ : Mood, σ.Valid ↔ ∀ a b c : Role,
+    σ.HoldsIn (overlap ∘ assign a b c) ∧ σ.HoldsIn (apart ∘ assign a b c)) := by decide +kernel
 
 /-- The lists have no repetitions. -/
 example : traditional.Nodup ∧ modern.length = 15 ∧ existential.length = 9 := by decide

@@ -62,57 +62,73 @@ namespace Direct
 
 /-! First figure, weakened -/
 
+/-- Barbari: every `m` is `p`, every `s` is `m`, so some `s` is `p`. -/
 theorem barbari (h₁ : Direct Γ (A m p)) (h₂ : Direct Γ (A s m)) : Direct Γ (I s p) :=
   .convI (.convA (.barbara h₁ h₂))
 
+/-- Celaront: no `m` is `p`, every `s` is `m`, so some `s` is not `p`. -/
 theorem celaront (h₁ : Direct Γ (E m p)) (h₂ : Direct Γ (A s m)) : Direct Γ (O s p) :=
   .ferio h₁ (.convI (.convA h₂))
 
 /-! Second figure -/
 
+/-- Cesare: no `p` is `m`, every `s` is `m`, so no `s` is `p`. -/
 theorem cesare (h₁ : Direct Γ (E p m)) (h₂ : Direct Γ (A s m)) : Direct Γ (E s p) :=
   .celarent (.convE h₁) h₂
 
+/-- Camestres: every `p` is `m`, no `s` is `m`, so no `s` is `p`. -/
 theorem camestres (h₁ : Direct Γ (A p m)) (h₂ : Direct Γ (E s m)) : Direct Γ (E s p) :=
   .convE (.celarent (.convE h₂) h₁)
 
+/-- Festino: no `p` is `m`, some `s` is `m`, so some `s` is not `p`. -/
 theorem festino (h₁ : Direct Γ (E p m)) (h₂ : Direct Γ (I s m)) : Direct Γ (O s p) :=
   .ferio (.convE h₁) h₂
 
+/-- Cesaro: no `p` is `m`, every `s` is `m`, so some `s` is not `p`. -/
 theorem cesaro (h₁ : Direct Γ (E p m)) (h₂ : Direct Γ (A s m)) : Direct Γ (O s p) :=
   .festino h₁ (.convI (.convA h₂))
 
 /-! Third figure -/
 
+/-- Darapti: every `m` is `p`, every `m` is `s`, so some `s` is `p`. -/
 theorem darapti (h₁ : Direct Γ (A m p)) (h₂ : Direct Γ (A m s)) : Direct Γ (I s p) :=
   .darii h₁ (.convA h₂)
 
+/-- Felapton: no `m` is `p`, every `m` is `s`, so some `s` is not `p`. -/
 theorem felapton (h₁ : Direct Γ (E m p)) (h₂ : Direct Γ (A m s)) : Direct Γ (O s p) :=
   .ferio h₁ (.convA h₂)
 
+/-- Disamis: some `m` is `p`, every `m` is `s`, so some `s` is `p`. -/
 theorem disamis (h₁ : Direct Γ (I m p)) (h₂ : Direct Γ (A m s)) : Direct Γ (I s p) :=
   .convI (.darii h₂ (.convI h₁))
 
+/-- Datisi: every `m` is `p`, some `m` is `s`, so some `s` is `p`. -/
 theorem datisi (h₁ : Direct Γ (A m p)) (h₂ : Direct Γ (I m s)) : Direct Γ (I s p) :=
   .darii h₁ (.convI h₂)
 
+/-- Ferison: no `m` is `p`, some `m` is `s`, so some `s` is not `p`. -/
 theorem ferison (h₁ : Direct Γ (E m p)) (h₂ : Direct Γ (I m s)) : Direct Γ (O s p) :=
   .ferio h₁ (.convI h₂)
 
 /-! Fourth figure -/
 
+/-- Bamalip: every `p` is `m`, every `m` is `s`, so some `s` is `p`. -/
 theorem bamalip (h₁ : Direct Γ (A p m)) (h₂ : Direct Γ (A m s)) : Direct Γ (I s p) :=
   .convA (.barbara h₂ h₁)
 
+/-- Camenes: every `p` is `m`, no `m` is `s`, so no `s` is `p`. -/
 theorem camenes (h₁ : Direct Γ (A p m)) (h₂ : Direct Γ (E m s)) : Direct Γ (E s p) :=
   .convE (.celarent h₂ h₁)
 
+/-- Dimaris: some `p` is `m`, every `m` is `s`, so some `s` is `p`. -/
 theorem dimaris (h₁ : Direct Γ (I p m)) (h₂ : Direct Γ (A m s)) : Direct Γ (I s p) :=
   .convI (.darii h₂ h₁)
 
+/-- Fesapo: no `p` is `m`, every `m` is `s`, so some `s` is not `p`. -/
 theorem fesapo (h₁ : Direct Γ (E p m)) (h₂ : Direct Γ (A m s)) : Direct Γ (O s p) :=
   .ferio (.convE h₁) (.convA h₂)
 
+/-- Fresison: no `p` is `m`, some `m` is `s`, so some `s` is not `p`. -/
 theorem fresison (h₁ : Direct Γ (E p m)) (h₂ : Direct Γ (I m s)) : Direct Γ (O s p) :=
   .ferio (.convE h₁) (.convI h₂)
 
@@ -139,9 +155,11 @@ is `s`. -/
 theorem subalternation_E_O (h : Proves Γ (E s p)) : Proves Γ (O s p) :=
   .indirect (.convE (h.mono (Set.subset_insert _ _))) (.convA (.prem (Set.mem_insert _ _)))
 
+/-- Camestros: every `p` is `m`, no `s` is `m`, so some `s` is not `p`. -/
 theorem camestros (h₁ : Proves Γ (A p m)) (h₂ : Proves Γ (E s m)) : Proves Γ (O s p) :=
   .subalternation_E_O (.convE (.celarent (.convE h₂) h₁))
 
+/-- Camenos: every `p` is `m`, no `m` is `s`, so some `s` is not `p`. -/
 theorem camenos (h₁ : Proves Γ (A p m)) (h₂ : Proves Γ (E m s)) : Proves Γ (O s p) :=
   .subalternation_E_O (.convE (.celarent h₂ h₁))
 
@@ -149,10 +167,12 @@ end Proves
 
 namespace Mood
 
+/-- The terms of each premise of a mood are different. -/
 theorem distinct_premises (σ : Mood) : ∀ ψ ∈ σ.premises, ψ.Distinct := by
   obtain ⟨k, l, n, _ | _⟩ := σ <;>
     simp [premises, majorPremise, minorPremise, Sentence.Distinct]
 
+/-- The terms of the conclusion of a mood are different. -/
 theorem distinct_conclusion (σ : Mood) : σ.conclusion.Distinct := by
   simp [conclusion, Sentence.Distinct]
 

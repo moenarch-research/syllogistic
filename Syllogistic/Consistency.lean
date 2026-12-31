@@ -77,6 +77,7 @@ inductive Clash (N : Set T) (Γ : Set (Sentence T)) : Prop
   | some {a b c d : T} : I c d ∈ Γ → (Chain Γ c a ∨ Chain Γ d a) → (Chain Γ c b ∨ Chain Γ d b) →
       E a b ∈ Γ → Clash N Γ
 
+/-- A clash remains if premises or non-empty terms are added. -/
 theorem Clash.mono {N' : Set T} (h : Clash N Γ) (hN : N ⊆ N') (hΓ : Γ ⊆ Δ) : Clash N' Δ := by
   cases h with
   | chain h₁ h₂ => exact .chain (h₁.mono hΓ) (hΓ h₂)
@@ -152,6 +153,7 @@ theorem Entails.holds (h : Entails N Γ φ) (m : T → Set D) (hN : ∀ t ∈ N,
 
 /-! ### Compactness -/
 
+/-- A chain uses finitely many premises. -/
 theorem Chain.exists_finite {a b : T} (h : Chain Γ a b) :
     ∃ Δ ⊆ Γ, Δ.Finite ∧ Chain Δ a b := by
   induction h with
@@ -214,6 +216,7 @@ def hasChain : List (Sentence T) → T → T → Bool
   | ⟨.A, x, y⟩ :: Γ, a, b => hasChain Γ a b || (hasChain Γ a x && hasChain Γ y b)
   | ⟨_, _, _⟩ :: Γ, a, b => hasChain Γ a b
 
+/-- The search for chains is correct. -/
 theorem hasChain_iff (Γ : List (Sentence T)) (a b : T) :
     hasChain Γ a b ↔ Chain {ψ | ψ ∈ Γ} a b := by
   induction Γ generalizing a b with
@@ -256,6 +259,7 @@ def hasClash (N : T → Bool) (Γ : List (Sentence T)) : Bool :=
       | ⟨k, c, _⟩ => (N c || k = .O) && hasChain Γ c a && hasChain Γ c b
     | _ => false
 
+/-- The search for clashes is correct. -/
 theorem hasClash_iff (N : T → Bool) (Γ : List (Sentence T)) :
     hasClash N Γ ↔ Clash {t | N t} {ψ | ψ ∈ Γ} := by
   constructor
