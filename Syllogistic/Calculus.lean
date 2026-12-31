@@ -106,6 +106,7 @@ def Derivable (Γ : Set (Sentence T)) (φ : Sentence T) : Prop :=
 def DerivableBC (Γ : Set (Sentence T)) (φ : Sentence T) : Prop :=
   DirectBC Γ φ ∨ ∃ ψ, DirectBC (insert φ.contra Γ) ψ ∧ DirectBC (insert φ.contra Γ) ψ.contra
 
+/-- A direct deduction with Barbara and Celarent only is a direct deduction. -/
 theorem DirectBC.direct (h : DirectBC Γ φ) : Direct Γ φ := by
   induction h with
   | prem h => exact .prem h
@@ -115,6 +116,7 @@ theorem DirectBC.direct (h : DirectBC Γ φ) : Direct Γ φ := by
   | convI _ h => exact .convI h
   | convA _ h => exact .convA h
 
+/-- A deduction with Barbara and Celarent only is a deduction. -/
 theorem DerivableBC.derivable (h : DerivableBC Γ φ) : Derivable Γ φ :=
   h.imp DirectBC.direct fun ⟨ψ, h₁, h₂⟩ => ⟨ψ, h₁.direct, h₂.direct⟩
 
@@ -130,15 +132,18 @@ theorem Direct.trans (h : Direct Γ φ) (hΓ : ∀ ψ ∈ Γ, Direct Δ ψ) : Di
   | convI _ h => exact .convI h
   | convA _ h => exact .convA h
 
+/-- More premises have more direct deductions. -/
 theorem Direct.mono (h : Direct Γ φ) (hΓ : Γ ⊆ Δ) : Direct Δ φ :=
   h.trans fun _ hψ => .prem (hΓ hψ)
 
+/-- More premises have more deductions. -/
 theorem Derivable.mono (h : Derivable Γ φ) (hΓ : Γ ⊆ Δ) : Derivable Δ φ :=
   h.imp (·.mono hΓ) fun ⟨ψ, h₁, h₂⟩ =>
     ⟨ψ, h₁.mono (Set.insert_subset_insert hΓ), h₂.mono (Set.insert_subset_insert hΓ)⟩
 
 /-! ### Soundness -/
 
+/-- Soundness of direct deduction in a model without empty terms. -/
 theorem Direct.holds (h : Direct Γ φ) {M : T → Set D} (hM : ∀ t, (M t).Nonempty)
     (hΓ : ∀ ψ ∈ Γ, Holds M ψ) : Holds M φ := by
   induction h with
@@ -295,6 +300,7 @@ inductive Proves : Set (Sentence T) → Sentence T → Prop
 
 namespace Proves
 
+/-- More premises prove more. -/
 theorem mono (h : Proves Γ φ) (hΓ : Γ ⊆ Δ) : Proves Δ φ := by
   induction h generalizing Δ with
   | prem h => exact .prem (hΓ h)
@@ -323,6 +329,7 @@ theorem ferio (h₁ : Proves Γ (E m p)) (h₂ : Proves Γ (I s m)) : Proves Γ 
     (.celarent (.convE (h₁.mono (Set.subset_insert _ _))) (.prem (Set.mem_insert _ _)))
     (h₂.mono (Set.subset_insert _ _))
 
+/-- A direct deduction is a proof in the calculus with nested indirect proofs. -/
 theorem of_direct (h : Direct Γ φ) : Proves Γ φ := by
   induction h with
   | prem h => exact .prem h
@@ -338,6 +345,7 @@ theorem of_direct (h : Direct Γ φ) : Proves Γ φ := by
 theorem of_derivable (h : Derivable Γ φ) : Proves Γ φ :=
   h.elim of_direct fun ⟨_, h₁, h₂⟩ => .indirect (of_direct h₁) (of_direct h₂)
 
+/-- Soundness of the calculus with nested indirect proofs, in a model without empty terms. -/
 theorem holds (h : Proves Γ φ) {M : T → Set D} (hM : ∀ t, (M t).Nonempty)
     (hΓ : ∀ ψ ∈ Γ, Holds M ψ) : Holds M φ := by
   induction h with
@@ -395,6 +403,7 @@ theorem not_direct_bocardo (h : s ≠ m) : ¬ Direct {O m p, A m s} (O s p) := f
 
 /-! ### The reading with import -/
 
+/-- Direct deduction is sound for the reading with import, also if terms are empty. -/
 theorem Direct.holdsImport (h : Direct Γ φ) {M : T → Set D} (hΓ : ∀ ψ ∈ Γ, HoldsImport M ψ) :
     HoldsImport M φ := by
   induction h with

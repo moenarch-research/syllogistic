@@ -105,6 +105,7 @@ def contra (φ : Sentence T) : Sentence T := ⟨φ.form.contra, φ.subj, φ.pred
 @[simp] theorem contra_I (s p : T) : (I s p).contra = E s p := rfl
 @[simp] theorem contra_O (s p : T) : (O s p).contra = A s p := rfl
 
+/-- The contradictory of the contradictory is the sentence itself. -/
 @[simp]
 theorem contra_contra (φ : Sentence T) : φ.contra.contra = φ := by
   obtain ⟨_ | _, s, p⟩ := φ <;> rfl
@@ -146,6 +147,7 @@ instance Holds.decidable [Fintype D] (m : T → Set D) [∀ t, DecidablePred (·
 theorem holds_contra (m : T → Set D) (φ : Sentence T) : Holds m φ.contra ↔ ¬ Holds m φ := by
   obtain ⟨_ | _, s, p⟩ := φ <;> simp [contra, Form.contra, Holds]
 
+/-- Truth after a renaming of the terms is truth in the model with the terms renamed. -/
 theorem holds_map (m : U → Set D) (f : T → U) (φ : Sentence T) :
     Holds m (φ.map f) ↔ Holds (m ∘ f) φ := by
   obtain ⟨_ | _, s, p⟩ := φ <;> rfl
@@ -238,6 +240,7 @@ def HoldsImport (m : T → Set D) : Sentence T → Prop
   | ⟨.I, s, p⟩ => ∃ x ∈ m s, x ∈ m p
   | ⟨.O, s, p⟩ => (m s).Nonempty → ∃ x ∈ m s, x ∉ m p
 
+/-- In the reading with import, too, a sentence and its contradictory have opposite truth values. -/
 @[simp]
 theorem holdsImport_contra (m : T → Set D) (φ : Sentence T) :
     HoldsImport m φ.contra ↔ ¬ HoldsImport m φ := by
@@ -272,6 +275,7 @@ def venn (R : Set (Set T)) (t : T) : Set (Set T) := {r ∈ R | t ∈ r}
 /-- The regions of the Venn diagram that have a point in the model. -/
 def regions (m : T → Set D) : Set (Set T) := Set.range fun x => {t | x ∈ m t}
 
+/-- The set for `t` in the diagram of a model consists of the regions of the elements of `t`. -/
 theorem mem_venn_regions {m : T → Set D} {t : T} {r : Set T} :
     r ∈ venn (regions m) t ↔ ∃ x ∈ m t, {u | x ∈ m u} = r := by
   constructor
@@ -299,6 +303,7 @@ theorem holds_venn_regions (m : T → Set D) (φ : Sentence T) :
   · exact (hE s _).trans (exists_congr fun x => and_congr_right fun _ => key x p)
   · exact (hE s _).trans (exists_congr fun x => and_congr_right fun _ => not_congr (key x p))
 
+/-- A term is empty in the diagram iff it is empty in the model. -/
 theorem nonempty_venn_regions (m : T → Set D) (t : T) :
     (venn (regions m) t).Nonempty ↔ (m t).Nonempty := by
   simp only [Set.Nonempty, mem_venn_regions]

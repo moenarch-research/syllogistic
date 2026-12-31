@@ -295,6 +295,7 @@ instance {D : Type w} [Fintype D] (m : Role → Set D) [∀ r, DecidablePred (·
     DecidablePred (HoldsIn m) :=
   fun _ => inferInstanceAs (Decidable (_ → _ → _))
 
+/-- A valid mood holds in every model in which the terms of `N` are not empty. -/
 theorem ValidFor.holdsIn {N : Set Role} {σ : Mood} (h : σ.ValidFor N) {D : Type w}
     {m : Role → Set D} (hm : ∀ r ∈ N, (m r).Nonempty) : σ.HoldsIn m :=
   fun h₁ h₂ => Entails.holds h m hm (by simp [premises, h₁, h₂])
