@@ -1,0 +1,26 @@
+name = "Syllogistic"
+version = "0.1.0"
+description = "Aristotle's assertoric syllogistic: semantics, calculus and completeness"
+keywords = ["logic", "syllogistic", "Aristotle", "categorical propositions"]
+homepage = "https://moenarch-research.github.io/syllogistic/"
+license = "Apache-2.0"
+licenseFiles = ["LICENSE"]
+defaultTargets = ["Syllogistic"]
+testDriver = "SyllogisticTest"
+lintDriver = "batteries/runLinter"
+
+[leanOptions]
+autoImplicit = false
+relaxedAutoImplicit = false
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.37.1"
+
+[[lean_lib]]
+name = "Syllogistic"
+
+[[lean_lib]]
+name = "SyllogisticTest"
+globs = ["SyllogisticTest.+"]
